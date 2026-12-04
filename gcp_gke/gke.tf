@@ -48,20 +48,27 @@ module "gke" {
 
   node_pools = [
     for np_name, np in var.node_pools : {
-      name               = np_name
-      machine_type       = np.machine_type
-      node_locations     = length(np.zones) > 0 ? join(",", np.zones) : null
-      min_count          = np.min_count
-      max_count          = np.max_count
-      initial_node_count = np.initial_node_count
-      disk_size_gb       = np.disk_size_gb
-      disk_type          = np.disk_type
-      image_type         = np.image_type
-      auto_repair        = np.auto_repair
-      auto_upgrade       = np.auto_upgrade
-      service_account    = local.node_sa_email
-      preemptible        = np.preemptible
-      spot               = np.spot
+      name                    = np_name
+      machine_type            = np.machine_type
+      node_locations          = length(np.zones) > 0 ? join(",", np.zones) : null
+      min_count               = np.min_count
+      max_count               = np.max_count
+      initial_node_count      = np.initial_node_count
+      disk_size_gb            = np.disk_size_gb
+      disk_type               = np.disk_type
+      image_type              = np.image_type
+      auto_repair             = np.auto_repair
+      auto_upgrade            = np.auto_upgrade
+      strategy                = np.strategy
+      max_surge               = np.max_surge
+      max_unavailable         = np.max_unavailable
+      node_pool_soak_duration = np.node_pool_soak_duration
+      batch_soak_duration     = np.batch_soak_duration
+      batch_node_count        = np.batch_node_count
+      batch_percentage        = np.batch_percentage
+      service_account         = local.node_sa_email
+      preemptible             = np.preemptible
+      spot                    = np.spot
     }
   ]
 
