@@ -187,6 +187,34 @@ variable "node_pools" {
     ])
     error_message = "Set at most one of batch_node_count and batch_percentage for each node pool."
   }
+
+  validation {
+    condition = alltrue([
+      for pool in values(var.node_pools) : alltrue([
+        for count in [pool.max_surge, pool.max_unavailable, pool.batch_node_count] :
+        count == null ? true : count >= 0 && floor(count) == count
+      ])
+    ])
+    error_message = "max_surge, max_unavailable, and batch_node_count must be non-negative integers when set."
+  }
+
+  validation {
+    condition = alltrue([
+      for pool in values(var.node_pools) : pool.batch_percentage == null ? true :
+      pool.batch_percentage >= 0 && pool.batch_percentage <= 1
+    ])
+    error_message = "batch_percentage must be between 0 and 1 inclusive when set."
+  }
+
+  validation {
+    condition = alltrue([
+      for pool in values(var.node_pools) : alltrue([
+        for duration in [pool.node_pool_soak_duration, pool.batch_soak_duration] :
+        duration == null ? true : can(regex("^[0-9]+(\\.[0-9]{1,9})?s$", duration))
+      ])
+    ])
+    error_message = "Soak durations must be non-negative seconds with an s suffix and at most nine fractional digits."
+  }
 }
 
 # ── Node service account ───────────────────────────────────────────────────────

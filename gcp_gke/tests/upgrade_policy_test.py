@@ -56,3 +56,13 @@ class UpgradePolicyTest(unittest.TestCase):
                 }],
             }],
         })
+
+    def test_zero_batch_count(self):
+        self.assertEqual(self.policies["manual_count"]["strategy"], "BLUE_GREEN")
+        policy = self.policies["manual_count"]["blue_green_settings"][0]
+        self.assertEqual(policy["standard_rollout_policy"][0]["batch_node_count"], 0)
+
+    def test_zero_batch_percentage(self):
+        self.assertEqual(self.policies["manual_percentage"]["strategy"], "BLUE_GREEN")
+        policy = self.policies["manual_percentage"]["blue_green_settings"][0]
+        self.assertEqual(policy["standard_rollout_policy"][0]["batch_percentage"], 0)

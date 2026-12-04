@@ -36,6 +36,16 @@ run "upgrade_policies" {
         batch_soak_duration     = "0s"
         batch_node_count        = 1
       }
+      manual_count = {
+        zones            = ["us-central1-a"]
+        strategy         = "BLUE_GREEN"
+        batch_node_count = 0
+      }
+      manual_percentage = {
+        zones            = ["us-central1-a"]
+        strategy         = "BLUE_GREEN"
+        batch_percentage = 0
+      }
       percentage = {
         zones                   = ["us-central1-a"]
         strategy                = "BLUE_GREEN"
@@ -72,5 +82,107 @@ run "conflicting_batch_sizes" {
     }
   }
 
+  expect_failures = [var.node_pools]
+}
+
+run "negative_batch_count" {
+  command = plan
+  variables {
+    node_pools = {
+      invalid = {
+        strategy         = "BLUE_GREEN"
+        batch_node_count = -1
+      }
+    }
+  }
+  expect_failures = [var.node_pools]
+}
+
+run "fractional_batch_count" {
+  command = plan
+  variables {
+    node_pools = {
+      invalid = {
+        strategy         = "BLUE_GREEN"
+        batch_node_count = 1.5
+      }
+    }
+  }
+  expect_failures = [var.node_pools]
+}
+
+run "negative_surge" {
+  command = plan
+  variables {
+    node_pools = {
+      invalid = {
+        max_surge = -1
+      }
+    }
+  }
+  expect_failures = [var.node_pools]
+}
+
+run "fractional_unavailable" {
+  command = plan
+  variables {
+    node_pools = {
+      invalid = {
+        max_unavailable = 0.5
+      }
+    }
+  }
+  expect_failures = [var.node_pools]
+}
+
+run "percentage_above_one" {
+  command = plan
+  variables {
+    node_pools = {
+      invalid = {
+        strategy         = "BLUE_GREEN"
+        batch_percentage = 50
+      }
+    }
+  }
+  expect_failures = [var.node_pools]
+}
+
+run "percentage_below_zero" {
+  command = plan
+  variables {
+    node_pools = {
+      invalid = {
+        strategy         = "BLUE_GREEN"
+        batch_percentage = -0.5
+      }
+    }
+  }
+  expect_failures = [var.node_pools]
+}
+
+run "invalid_pool_soak" {
+  command = plan
+  variables {
+    node_pools = {
+      invalid = {
+        strategy                = "BLUE_GREEN"
+        node_pool_soak_duration = "1h"
+      }
+    }
+  }
+  expect_failures = [var.node_pools]
+}
+
+run "invalid_batch_soak" {
+  command = plan
+  variables {
+    node_pools = {
+      invalid = {
+        strategy            = "BLUE_GREEN"
+        batch_soak_duration = "-1s"
+      }
+    }
+  }
   expect_failures = [var.node_pools]
 }
