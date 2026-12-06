@@ -62,3 +62,8 @@ jobs:
         if: contains(fromJSON('["gcp_iam", "grafana_alerts"]'), matrix.module)
         working-directory: ${{ matrix.module }}
         run: terraform test -no-color
+
+      - name: Test GKE upgrade policy plans
+        if: matrix.module == 'gcp_gke'
+        working-directory: gcp_gke
+        run: python3 -m unittest discover -s tests -p '*_test.py'

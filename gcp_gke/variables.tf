@@ -145,19 +145,26 @@ variable "ipv6_access_type" {
 variable "node_pools" {
   description = "Map of node pool configurations. Each key is the node pool name. Defaults to empty — the cluster is created with no node pools (remove_default_node_pool = true). Callers must provide at least one pool for workloads to be schedulable."
   type = map(object({
-    machine_type       = optional(string, "e2-medium")
-    zones              = optional(list(string), [])
-    min_count          = optional(number, 0)
-    max_count          = optional(number, 3)
-    initial_node_count = optional(number, 1)
-    disk_size_gb       = optional(number, 100)
-    disk_type          = optional(string, "pd-balanced")
-    image_type         = optional(string, "COS_CONTAINERD")
-    auto_repair        = optional(bool, true)
-    auto_upgrade       = optional(bool, true)
-    preemptible        = optional(bool, false)
-    spot               = optional(bool, false)
-    labels             = optional(map(string), {})
+    machine_type            = optional(string, "e2-medium")
+    zones                   = optional(list(string), [])
+    min_count               = optional(number, 0)
+    max_count               = optional(number, 3)
+    initial_node_count      = optional(number, 1)
+    disk_size_gb            = optional(number, 100)
+    disk_type               = optional(string, "pd-balanced")
+    image_type              = optional(string, "COS_CONTAINERD")
+    auto_repair             = optional(bool, true)
+    auto_upgrade            = optional(bool, true)
+    strategy                = optional(string, "SURGE")
+    max_surge               = optional(number, 1)
+    max_unavailable         = optional(number, 0)
+    node_pool_soak_duration = optional(string)
+    batch_soak_duration     = optional(string)
+    batch_node_count        = optional(number)
+    batch_percentage        = optional(number)
+    preemptible             = optional(bool, false)
+    spot                    = optional(bool, false)
+    labels                  = optional(map(string), {})
     taints = optional(list(object({
       key    = string
       value  = string
@@ -166,6 +173,48 @@ variable "node_pools" {
     tags = optional(list(string), [])
   }))
   default = {}
+
+  validation {
+    condition = alltrue([
+      for pool in values(var.node_pools) : contains(["SURGE", "BLUE_GREEN"], pool.strategy)
+    ])
+    error_message = "Node pool strategy must be SURGE or BLUE_GREEN."
+  }
+
+  validation {
+    condition = alltrue([
+      for pool in values(var.node_pools) : pool.batch_node_count == null || pool.batch_percentage == null
+    ])
+    error_message = "Set at most one of batch_node_count and batch_percentage for each node pool."
+  }
+
+  validation {
+    condition = alltrue([
+      for pool in values(var.node_pools) : alltrue([
+        for count in [pool.max_surge, pool.max_unavailable, pool.batch_node_count] :
+        count == null ? true : count >= 0 && floor(count) == count
+      ])
+    ])
+    error_message = "max_surge, max_unavailable, and batch_node_count must be non-negative integers when set."
+  }
+
+  validation {
+    condition = alltrue([
+      for pool in values(var.node_pools) : pool.batch_percentage == null ? true :
+      pool.batch_percentage >= 0 && pool.batch_percentage <= 1
+    ])
+    error_message = "batch_percentage must be between 0 and 1 inclusive when set."
+  }
+
+  validation {
+    condition = alltrue([
+      for pool in values(var.node_pools) : alltrue([
+        for duration in [pool.node_pool_soak_duration, pool.batch_soak_duration] :
+        duration == null ? true : can(regex("^[0-9]+(\\.[0-9]{1,9})?s$", duration))
+      ])
+    ])
+    error_message = "Soak durations must be non-negative seconds with an s suffix and at most nine fractional digits."
+  }
 }
 
 # ── Node service account ───────────────────────────────────────────────────────

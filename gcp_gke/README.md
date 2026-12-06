@@ -115,6 +115,37 @@ Each node pool object supports:
 | taints             | Kubernetes taints (`[{key, value, effect}]`)           | `[]`               |
 | tags               | GCP network tags to apply to nodes                     | `[]`               |
 
+### Node-pool upgrade policy
+
+Node pools default to `SURGE`, with one additional node and no unavailable
+nodes. Set `strategy = "BLUE_GREEN"` to retain a blue-green policy. Surge
+limits apply only to `SURGE`; soak and batch fields apply only to `BLUE_GREEN`.
+
+| Attribute | Description | Default |
+| --- | --- | --- |
+| strategy | `SURGE` or `BLUE_GREEN` | `"SURGE"` |
+| max_surge | Additional nodes during a surge upgrade | `1` |
+| max_unavailable | Unavailable nodes during a surge upgrade | `0` |
+| node_pool_soak_duration | Pool soak after all blue nodes are drained | `null` (provider/API default) |
+| batch_soak_duration | Soak after each batch is drained | `null` (provider/API default) |
+| batch_node_count | Non-negative integer nodes per batch; mutually exclusive with batch_percentage | `null` |
+| batch_percentage | Fraction from 0 to 1 inclusive; mutually exclusive with batch_node_count | `null` |
+
+For example, inside an existing node-pool object:
+
+```hcl
+strategy                = "BLUE_GREEN"
+node_pool_soak_duration = "3600s"
+batch_soak_duration     = "0s"
+batch_node_count        = 1
+```
+
+Counts must be non-negative integers. A batch count or percentage of zero
+skips automatic draining. Durations use non-negative seconds with an `s` suffix
+and at most nine fractional digits. See [GKE upgrade settings](https://docs.cloud.google.com/kubernetes-engine/docs/reference/rest/v1/UpgradeSettings)
+for batch sizing and soak behavior, and [configure blue-green upgrades](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/node-pool-upgrade-strategies#configure_blue-green_upgrades)
+for zero-sized batch behavior.
+
 ### Cluster Behaviour
 
 | Name                     | Description                                                   | Type     | Required | Default         |
