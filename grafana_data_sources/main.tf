@@ -4,4 +4,5 @@ resource "grafana_data_source" "this" {
   type                                   = each.value.type
   url                                    = each.value.url
   private_data_source_connect_network_id = each.value.pdc
+  is_default                             = each.value.is_default
 }
