@@ -1,6 +1,6 @@
 # Grafana Alerts
 
-Terraform module for creating Grafana alert rules from JSON files. Creates a Grafana folder and deploys rule groups parsed from local JSON alert definition files.
+Terraform module for creating Grafana alert rules from JSON files. Deploys rule groups parsed from local JSON alert definition files into a Grafana folder it creates from `grafana_title` or an existing folder given by `folder_uid`.
 
 ## Usage
 

@@ -1,6 +1,6 @@
 # Grafana Dashboard
 
-Creates a Grafana folder and deploys dashboards from local JSON files with optional datasource UID templating.
+Deploys dashboards from local JSON files, with optional datasource UID templating, into a Grafana folder it creates from `grafana_title` or an existing folder given by `folder_uid`.
 
 ## Usage
 
