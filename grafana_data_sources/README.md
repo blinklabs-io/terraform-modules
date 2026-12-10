@@ -35,7 +35,7 @@ module "grafana_data_sources" {
 
 | Name | Description | Type | Required | Default |
 |------|-------------|------|----------|---------|
-| data_sources | Map of data sources with type, name, URL, and optional PDC configuration. | `map(object({ type = string, name = string, url = string, pdc = optional(string) }))` | Yes | - |
+| data_sources | Map of data sources with type, name, URL, optional PDC configuration, and optional `is_default` (at most one) to make that data source the organization default. | `map(object({ type = string, name = string, url = string, pdc = optional(string), is_default = optional(bool, false) }))` | Yes | - |
 
 ## Outputs
 
