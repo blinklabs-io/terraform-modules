@@ -33,12 +33,13 @@ Grafana built-in variables (e.g., `${__from}`, `${__to}`, `${__interval}`) must 
 | Name | Description | Type | Required | Default |
 |------|-------------|------|----------|---------|
 | local_directory | Local directory containing dashboard JSON files (relative to Terraform root) | `string` | Yes | - |
-| grafana_title | Title for the Grafana folder | `string` | Yes | - |
+| grafana_title | Title of the Grafana folder the module creates; required unless `folder_uid` is set | `string` | No | `null` |
+| folder_uid | UID of an existing Grafana folder to use instead of creating one; must be known at plan time | `string` | No | `null` |
 | datasource_uids | Map of data source names to their respective UIDs for template substitution | `map(string)` | No | `{}` |
 
 ## Outputs
 
 | Name | Description |
 |------|-------------|
-| folder_uid | The UID of the created Grafana folder |
+| folder_uid | The UID of the Grafana folder the module's resources are in |
 | dashboard_ids | Map of dashboard file names to their IDs |

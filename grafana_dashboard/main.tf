@@ -1,5 +1,18 @@
 resource "grafana_folder" "this" {
+  count = var.folder_uid == null ? 1 : 0
   title = var.grafana_title
+
+  lifecycle {
+    precondition {
+      condition     = var.grafana_title != null
+      error_message = "Set grafana_title or folder_uid."
+    }
+  }
+}
+
+moved {
+  from = grafana_folder.this
+  to   = grafana_folder.this[0]
 }
 
 resource "grafana_dashboard" "this" {
@@ -11,5 +24,9 @@ resource "grafana_dashboard" "this" {
   }
 
   config_json = jsonencode(each.value)
-  folder      = grafana_folder.this.uid
+  folder      = local.folder_uid
+}
+
+locals {
+  folder_uid = var.folder_uid != null ? var.folder_uid : grafana_folder.this[0].uid
 }

@@ -5,7 +5,14 @@ variable "local_directory" {
 
 variable "grafana_title" {
   type        = string
-  description = "Title for the Grafana folder."
+  description = "Title of the Grafana folder the module creates. Required unless folder_uid is set."
+  default     = null
+}
+
+variable "folder_uid" {
+  type        = string
+  description = "UID of an existing Grafana folder to use instead of creating one. It must be known at plan time, since it decides whether the module creates a folder."
+  default     = null
 }
 
 variable "datasource_uids" {
