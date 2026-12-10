@@ -1,6 +1,6 @@
 output "folder_uid" {
-  description = "The UID of the created Grafana folder"
-  value       = grafana_folder.this.uid
+  description = "The UID of the Grafana folder the module's resources are in"
+  value       = local.folder_uid
 }
 
 output "rule_group_ids" {

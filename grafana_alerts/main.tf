@@ -1,4 +1,6 @@
 locals {
+  folder_uid = var.folder_uid != null ? var.folder_uid : grafana_folder.this[0].uid
+
   parsed_files = {
     for filename in fileset("${path.root}/${var.local_directory}", "*.json") :
     filename => jsondecode(templatefile("${path.root}/${var.local_directory}/${filename}", {
@@ -37,14 +39,27 @@ locals {
 }
 
 resource "grafana_folder" "this" {
+  count = var.folder_uid == null ? 1 : 0
   title = var.grafana_title
+
+  lifecycle {
+    precondition {
+      condition     = var.grafana_title != null
+      error_message = "Set grafana_title or folder_uid."
+    }
+  }
+}
+
+moved {
+  from = grafana_folder.this
+  to   = grafana_folder.this[0]
 }
 
 resource "grafana_rule_group" "this" {
   for_each = local.rule_groups
 
   name             = each.value["name"]
-  folder_uid       = grafana_folder.this.uid
+  folder_uid       = local.folder_uid
   interval_seconds = local.rule_group_intervals[each.key]
 
   dynamic "rule" {

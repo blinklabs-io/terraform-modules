@@ -1,6 +1,6 @@
 # Grafana Alerts
 
-Terraform module for creating Grafana alert rules from JSON files. Creates a Grafana folder and deploys rule groups parsed from local JSON alert definition files.
+Terraform module for creating Grafana alert rules from JSON files. Deploys rule groups parsed from local JSON alert definition files into a Grafana folder it creates from `grafana_title` or an existing folder given by `folder_uid`.
 
 ## Usage
 
@@ -83,7 +83,8 @@ If a rule omits `notification_settings`, no routing override is applied and Graf
 | Name | Description | Type | Required | Default |
 |------|-------------|------|----------|---------|
 | local_directory | Local directory containing alert rule JSON files (relative to Terraform root). | `string` | Yes | - |
-| grafana_title | Title for the Grafana folder. | `string` | Yes | - |
+| grafana_title | Title of the Grafana folder the module creates; required unless `folder_uid` is set | `string` | No | `null` |
+| folder_uid | UID of an existing Grafana folder to use instead of creating one; must be known at plan time | `string` | No | `null` |
 | datasource_uids | Map of data source names to their respective UIDs for template substitution. | `map(string)` | Yes | - |
 | default_interval_seconds | Default interval in seconds for evaluating alerts. | `number` | No | `60` |
 
@@ -91,5 +92,5 @@ If a rule omits `notification_settings`, no routing override is applied and Graf
 
 | Name | Description |
 |------|-------------|
-| folder_uid | The UID of the created Grafana folder |
+| folder_uid | The UID of the Grafana folder the module's resources are in |
 | rule_group_ids | Map of rule group keys to their IDs |

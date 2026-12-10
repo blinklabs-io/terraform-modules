@@ -59,7 +59,7 @@ jobs:
         run: terraform validate
 
       - name: Test module behavior
-        if: contains(fromJSON('["gcp_iam", "grafana_alerts", "grafana_data_sources"]'), matrix.module)
+        if: contains(fromJSON('["gcp_iam", "grafana_alerts", "grafana_dashboard", "grafana_data_sources"]'), matrix.module)
         working-directory: ${{ matrix.module }}
         run: terraform test -no-color
 
