@@ -18,7 +18,7 @@ jobs:
         with:
           fetch-depth: 0  # Full history needed for changelog generation
 
-      - uses: techpivot/terraform-module-releaser@c23a8dc9664cb802aa74a9759c575fcdaeed974e  # v2.3.1
+      - uses: techpivot/terraform-module-releaser@4dc14c78e8c187bb35678b318c06d1fe7c42ce66  # v2.4.0
         with:
           major-keywords: 'BREAKING CHANGE,breaking change,!:'
           minor-keywords: 'feat,feature'
